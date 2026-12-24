@@ -24,6 +24,17 @@ canvas{width:100%;height:100%;display:block}
 #hint span{display:inline-block;white-space:nowrap;font-size:min(1em,5.2vw);padding:.25em 1.1em;border-radius:2em;background:rgba(14,20,58,.80)}
 #end{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#end.plain{width:auto;height:auto;clip-path:none;left:0;right:0;top:36%;text-align:center;font:400 54px 'Great Vibes',cursive;color:#ffe9b8}
 button{font:inherit;font-size:16px;color:#fff6e0;background:rgba(14,20,58,.72);border:0;border-radius:24px;min-height:46px;padding:0 18px;cursor:pointer}
+#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5em;padding:0 22px;text-align:center;background:rgba(6,9,30,.66);transition:opacity 1.2s}
+#start.off{opacity:0;pointer-events:none}
+#start[hidden]{display:none}
+#start svg{width:clamp(84px,24vw,120px);height:auto;margin-bottom:.4em;overflow:visible}
+#start h2{margin:0;font-size:1.32em;line-height:1.55;font-weight:600}
+#start p{margin:0;font-size:max(17px,.80em);line-height:1.7;color:#e9dcc2}
+#start button{font-size:1.12em;margin-top:1em;min-height:68px;padding:0 2em;border-radius:36px;background:#ffd98a;color:#2a1c14}
+#start .q{font-size:17px;margin-top:.5em;min-height:48px;padding:0 1.2em;background:none;color:#e9dcc2;text-decoration:underline;text-underline-offset:5px}
+#start .w{animation:w 2.4s ease-in-out infinite}#start .w+.w{animation-delay:.35s}
+@keyframes w{0%,100%{opacity:.25}45%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#start .w{animation:none}}
 button:focus-visible{outline:3px solid #ffe2a0}
 #snd{position:absolute;right:10px;top:10px;opacity:0;transition:opacity 1s;pointer-events:none}
 #menu{position:absolute;left:0;right:0;bottom:max(16px,2.5%);display:flex;gap:10px;justify-content:center;opacity:0;transition:opacity 1s;pointer-events:none}
@@ -34,6 +45,13 @@ button:focus-visible{outline:3px solid #ffe2a0}
 <body>
 <div id="box">
   <canvas id="c" role="img" aria-label="夜の雪の林。ランタンの灯りで道が見えます"></canvas>
+  <div id="start">
+    <svg viewBox="0 0 120 90" fill="none" stroke="#ffd98a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 34h16l24-20v62L30 56H14z" fill="#ffd98a"/><path class="w" d="M70 32c7 7 7 19 0 26"/><path class="w" d="M84 20c14 14 14 36 0 50"/></svg>
+    <h2>音を出して<br>お楽しみください</h2>
+    <p>マナーモードを切って、<br>音量を上げてください</p>
+    <button id="go">はじめる</button>
+    <button id="mute" class="q">音なしで見る</button>
+  </div>
   <p id="end">Merry Christmas</p>
   <p class="t" id="hint" aria-live="polite"><span></span></p>
   <button id="snd">音を消す</button>
@@ -251,7 +269,7 @@ function render(dt){
 let ac,mst,rev,snd=true;
 const TUNE=[[79,1.5],[81,.5],[79,1],[76,3],[79,1.5],[81,.5],[79,1],[76,3],[86,2],[86,1],[83,3],[84,2],[84,1],[79,3],[81,2],[81,1],[84,1.5],[83,.5],[81,1],[79,1.5],[81,.5],[79,1],[76,3],[81,2],[81,1],[84,1.5],[83,.5],[81,1],[79,1.5],[81,.5],[79,1],[76,3],[86,2],[86,1],[89,1.5],[86,.5],[83,1],[84,3],[88,3],[84,1.5],[79,.5],[76,1],[79,1.5],[77,.5],[74,1],[72,6]];
 const CH='CCCCGGCCFFCCFFCCGGCCCGCC',TR3={C:[48,60,64,67],G:[43,59,62,65],F:[41,60,65,69]};
-function audio(){if(ac)return;try{ac=new(self.AudioContext||webkitAudioContext)();mst=ac.createGain();mst.gain.value=.8;const cp=ac.createDynamicsCompressor();mst.connect(cp).connect(ac.destination);const n=ac.sampleRate*2.8|0,b=ac.createBuffer(2,n,ac.sampleRate);for(const c of[0,1]){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(random()*2-1)*(1-i/n)**3.2}rev=ac.createConvolver();rev.buffer=b;const g=ac.createGain();g.gain.value=.34;rev.connect(g).connect(mst);ac.resume()}catch{ac=null}}
+function audio(){if(ac)return;try{ac=new(self.AudioContext||webkitAudioContext)();mst=ac.createGain();mst.gain.value=.8;const cp=ac.createDynamicsCompressor();mst.connect(cp).connect(ac.destination);const n=ac.sampleRate*2.8|0,b=ac.createBuffer(2,n,ac.sampleRate);for(const c of[0,1]){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(random()*2-1)*(1-i/n)**3.2}rev=ac.createConvolver();rev.buffer=b;const g=ac.createGain();g.gain.value=.34;rev.connect(g).connect(mst);if(mst)mst.gain.value=snd?.8:0;ac.resume()}catch{ac=null}}
 function bell(m,at,v=.16){if(!ac)return;const f0=440*2**((m-69)/12);for(const[k,g,d]of[[1,1,2.4],[2,.30,1.4],[3.01,.18,.7],[5.4,.07,.22]]){const o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f0*k;a.gain.setValueAtTime(0,at);a.gain.linearRampToValueAtTime(v*g,at+.004);a.gain.exponentialRampToValueAtTime(.0001,at+d);o.connect(a);a.connect(mst);a.connect(rev);o.start(at);o.stop(at+d+.05)}}
 function pad(ms,at,len,v){if(!ac)return;for(const m of ms){const o=ac.createOscillator(),a=ac.createGain(),l=ac.createBiquadFilter();l.type='lowpass';l.frequency.value=900;o.type='triangle';o.frequency.value=440*2**((m-69)/12);o.detune.value=rnd(-5,5);a.gain.setValueAtTime(0,at);a.gain.linearRampToValueAtTime(v,at+.5);a.gain.setValueAtTime(v,at+len-.3);a.gain.linearRampToValueAtTime(0,at+len+.7);o.connect(l).connect(a);a.connect(mst);a.connect(rev);o.start(at);o.stop(at+len+.8)}}
 function step_(v){if(!ac)return;const n=ac.createBufferSource(),b=ac.createBuffer(1,2200,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<2200;i++)d[i]=(random()*2-1)*sin(i/2200*PI);n.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=rnd(1300,2100);f.Q.value=.8;const g=ac.createGain();g.gain.value=v;n.connect(f).connect(g).connect(mst);n.start()}
@@ -268,7 +286,7 @@ $('snd').onclick=()=>{snd=!snd;$('snd').textContent=snd?'音を消す':'音を�
 
 /* ---------- 物語 ----------
  0 林の入口  1 ひとりで歩く  2 やまとに出会う  3 ついていく  4 ツリーの前  5 灯す  6 静けさ  7 光が広がる  8 手紙  9 なでる */
-let st=0,ts=0,idle=0,timers=[],hold=false,walkP=0,vel=0,auto=0,order=0,said={};C.wk=0;
+let st=-1,ts=0,idle=0,timers=[],hold=false,walkP=0,vel=0,auto=0,order=0,said={};C.wk=0;
 const show=(i,b)=>$(i).classList.toggle('on',b),say=s=>{if(s)$('hint').firstElementChild.textContent=s;show('hint',!!s)},once=(k,f)=>{if(!said[k]){said[k]=1;f()}},go=n=>{st=n;ts=0;idle=0};
 const later=(f,s)=>timers.push(setTimeout(f,s*1000));
 const cen=[[0,.86],[0,.44],[0,.05],[0,-.26],[0,-.52],[0,-.78],[0,-1.09]];
@@ -279,14 +297,17 @@ function light(i,x,y){if(lit[i][2]>=0||i!==order)return;audio();lit[i]=[x,y,0];o
 function touchTree(X,Y){if(st!==5||lit[max(order-1,0)][2]>=0&&lit[max(order-1,0)][2]<.35)return;const r=(X-tq[0])/tq[2],q=(Y-tq[1])/tq[2];const c=cen[order],near=abs(r)<1&&abs(q-c[1])<.30;light(order,near?r:c[0],near?q:c[1])}
 function come(){timers.forEach(clearTimeout);timers=[];go(9);say('');jingle();later(()=>{if(st===9){dog.on=0;fd.upT=1}},1.25);later(()=>{if(st===9)say('やまとをなでてみてください')},4.2)}
 function reset(){timers.forEach(clearTimeout);timers=[];lit=lit.map(()=>[0,0,-1]);order=0;next=-1;song=null;ga=1;wave=aur=dawn=flash=0;lan=1;said={};hold=false;vel=auto=0;Object.assign(C,{x:px(0),z:0,h:1000,hy:1130});Object.assign(dog,{x:0,z:3080,on:0,pose:'side',flip:1,face:0,sq:1,nx:null,w:0,wagT:.6,up:0,upT:0,hop:0});feet.length=29;fd.upT=fd.up=fd.joy=0;wr=0;ty=430;show('menu',false);say('');if(wind.g)wind.g.gain.value=.10;go(0)}
-$('re').onclick=reset;function dogStep(v,dt){dog.w+=((v>12?1:0)-dog.w)*(1-exp(-dt*6));const op=dog.ph;dog.ph=(dog.ph+v*dt/(STR*(dog.pose==='rear'?.85:D)))%1;if(v>20)for(const o of[0,.5])if((dog.ph+o)%1<(op+o)%1){if(dog.pose==='rear')feet.push([dog.x+(o?30:-30),dog.z+20,feet.length]);step_(.022)}}
+$('re').onclick=reset;
+function begin(on){if(st>=0)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}audio();if(!on)$('snd').onclick();wind();if(ac){const a=ac.currentTime+.05;[79,81,79,76].forEach((m,i)=>bell(m,a+i*.42,.16))}$('start').classList.add('off');setTimeout(()=>$('start').hidden=true,1300);show('snd',true);go(0)}
+$('go').onclick=()=>begin(true);$('mute').onclick=()=>begin(false);
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});function dogStep(v,dt){dog.w+=((v>12?1:0)-dog.w)*(1-exp(-dt*6));const op=dog.ph;dog.ph=(dog.ph+v*dt/(STR*(dog.pose==='rear'?.85:D)))%1;if(v>20)for(const o of[0,.5])if((dog.ph+o)%1<(op+o)%1){if(dog.pose==='rear')feet.push([dog.x+(o?30:-30),dog.z+20,feet.length]);step_(.022)}}
 function tick(dt){
   t+=dt;ts+=dt;for(const g of lit)if(g[2]>=0)g[2]+=dt;
   /* 進む */
   let lim=0,want=0;if(st===1)lim=1790;if(st===3)lim=STOP;if(lim){idle=hold?0:idle+dt;if(idle>9)auto=1;if(hold)auto=0;want=(hold||auto)&&C.z<lim-4?430*clamp((lim-C.z)/330,.12,1):0}
   vel+=(want-vel)*(1-exp(-dt*3));if(st>3)vel*=exp(-dt*4);C.z+=vel*dt;const sp=vel/430;C.wk+=(clamp(sp)-C.wk)*(1-exp(-dt*5));const ow=walkP;walkP+=dt*vel*.0118;if(floor(ow/PI)!==floor(walkP/PI)&&vel>60)step_(.10);
   C.bob=(calm?0:abs(sin(walkP))*-16*C.wk);if(st<6)C.x=px(C.z)*.86+sin(walkP)*9*C.wk;
-  if(st===0){if(ts>1.4)once('a',()=>say('画面にふれている間、歩きます'))}
+  if(st===0){if(ts>2)once('a',()=>say('画面にふれている間、歩きます'));if(ts>16)go(1)}
   if(st===1){dog.wagT=1;if(C.z>900)once('b',()=>{say('');jingle(.03)});if(C.z>1250)once('c',()=>{say('だれかの足あとがあります');later(()=>st===1&&say(''),4)});if(C.z>=1770){go(2);say('');Object.assign(dog,{on:1,pose:'side',flip:-1,x:760,z:C.z+1230,face:0,sq:1});jingle(.07)}}
   if(st===2){const X=px(dog.z)+30;if(dog.x>X+6){const v=clamp((dog.x-X)*2,60,330)*ss(.4,1,ts);dog.x-=v*dt;dogStep(v,dt)}else{dogStep(0,dt);once('d',()=>{dog.ta=ts;turn('front');jingle(.07);say('やまとが いました')});
       if(ts>dog.ta+1&&ts<dog.ta+2.2)dog.hop=abs(sin((ts-dog.ta-1)*PI/.6))*46;else dog.hop=0;if(ts>dog.ta+3.6)once('e',()=>{turn('rear');say('ついていきましょう')});if(ts>dog.ta+4.3)go(3)}}
@@ -323,7 +344,7 @@ cv.addEventListener('pointerdown',e=>{const[X,Y]=wp(e);dn=[X,Y];hold=true;try{cv
 cv.addEventListener('pointermove',e=>{const[X,Y,x,y]=wp(e);parT=[(x-.5)*.9,(y-.5)*.7];if(!dn)return;if(st===9){fd.st=min(14,fd.st+hypot(X-dn[0],Y-dn[1])*.045);fd.ptr=petP(X,Y);dn=[X,Y]}});
 for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>{dn=null;hold=false;fd.ptr=null});
 let dpm=2;function size(){const H=innerHeight,W=min(innerWidth,H*.8),dp=min(devicePixelRatio||1,dpm);box.style.width=W+'px';cv.width=W*dp;cv.height=H*dp;VW=VH*W/H}
-function plain(){say('');$('end').className='plain'}
+function plain(){$('start').hidden=true;say('');$('end').className='plain'}
 if(!gl)plain();else(async()=>{try{size();await Promise.race([document.fonts.load("262px 'Great Vibes'",'Merry Christmas'),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});await load();setup();lettering()}catch(e){console.error(e);plain();return}addEventListener('resize',size);let p=performance.now(),run=true;let slow=0;const f=n=>{if(!run)return;const q=n-p;slow=clamp(slow+(q>27?1:-1.5),0,90);if(slow>=90&&dpm>1){dpm=max(1,dpm-.4);slow=0;size()}tick(min(.05,q/1000));p=n;requestAnimationFrame(f)};requestAnimationFrame(f);
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();run=false;plain()});self.card={hold(){run=false},tick,light:i=>light(i,...cen[i]),come,dog,fd,C,walk(b){hold=b},get st(){return st},get dbg(){return[st,ts,C.z,dog.z,wave]}}})();
 }
